@@ -1,54 +1,58 @@
-const customers = [
-  { name: 'Acme Corp',    plan: 'Enterprise', mrr: '$2,400', status: 'active' },
-  { name: 'Startup XYZ', plan: 'Pro',         mrr: '$890',   status: 'trial'   },
-  { name: 'Nova Labs',   plan: 'Enterprise',  mrr: '$3,200', status: 'active'  },
-  { name: 'DevCo Inc',   plan: 'Starter',     mrr: '$0',     status: 'churned' },
-  { name: 'Bright Media',plan: 'Pro',         mrr: '$1,200', status: 'active'  },
-]
+import { CUSTOMERS } from '../data'
+import { money } from '../lib/format'
 
-const statusStyles = {
-  active:  'bg-[#00E5A0]/10 text-[#00E5A0]',
-  trial:   'bg-[#00D4FF]/10 text-[#00D4FF]',
-  churned: 'bg-[#FF4757]/10 text-[#FF4757]',
+const STATUS = {
+  active: { label: 'Active', style: 'text-good', icon: <circle cx="6" cy="6" r="4.5" fill="currentColor" /> },
+  trial: { label: 'Trial', style: 'text-blue', icon: <path d="M6 1.5a4.5 4.5 0 010 9z" fill="currentColor" stroke="none" /> },
+  cancelled: { label: 'Cancelled', style: 'text-lost', icon: <path d="M2.5 2.5l7 7m0-7l-7 7" stroke="currentColor" strokeWidth="2" /> },
+}
+
+function Usage({ use }) {
+  const top = Math.max(...use)
+  const points = use.map((u, i) => `${(i / (use.length - 1)) * 96 + 2},${22 - (u / top) * 18}`)
+  return (
+    <svg viewBox="0 0 104 26" className="h-7 w-28 overflow-visible" aria-hidden="true">
+      <polyline points={points.join(' ')} fill="none" stroke="#16233b" strokeWidth="1.5" strokeLinejoin="round" />
+      <circle cx="98" cy={points.at(-1).split(',')[1]} r="3" fill="#16233b" />
+    </svg>
+  )
 }
 
 export default function CustomerTable() {
   return (
-    <div className="anim-hidden animate-fadeIn delay-700 bg-[#141C24] border border-white/[0.06] p-5 rounded-lg">
-      <h3 className="text-[0.9rem] font-semibold font-jakarta mb-4">Top Customers</h3>
-      <div className="overflow-x-auto">
-        <table className="w-full border-collapse">
-          <thead>
-            <tr>
-              {['Customer', 'Plan', 'MRR', 'Status'].map((h) => (
-                <th key={h} className="text-left text-[0.7rem] uppercase tracking-[0.1em] text-[#6B7A8D] font-jakarta pb-3 border-b border-white/[0.06] pr-4 font-medium">
-                  {h}
-                </th>
-              ))}
-            </tr>
-          </thead>
-          <tbody>
-            {customers.map((c, i) => (
-              <tr key={i} className="hover:bg-white/[0.02] transition-colors group">
-                <td className="py-3 pr-4 text-[0.82rem] font-jakarta text-[#E8EDF2] border-b border-white/[0.03] group-last:border-0">
-                  {c.name}
-                </td>
-                <td className="py-3 pr-4 text-[0.82rem] font-jakarta text-[#6B7A8D] border-b border-white/[0.03] group-last:border-0">
-                  {c.plan}
-                </td>
-                <td className={`py-3 pr-4 text-[0.82rem] font-mono border-b border-white/[0.03] group-last:border-0 ${c.status === 'churned' ? 'text-[#FF4757]' : 'text-[#00E5A0]'}`}>
-                  {c.mrr}
-                </td>
-                <td className="py-3 border-b border-white/[0.03] group-last:border-0">
-                  <span className={`text-[0.68rem] font-bold font-mono px-2.5 py-1 rounded-full capitalize ${statusStyles[c.status]}`}>
-                    {c.status}
+    <div className="min-w-0">
+      <h2 className="section-title">Customers to watch</h2>
+      <table className="mt-5 w-full text-left">
+        <thead className="text-[0.9rem] text-soft">
+          <tr>
+            <th scope="col" className="py-2 pr-3 font-medium">Customer</th>
+            <th scope="col" className="hidden py-2 pr-3 font-medium sm:table-cell">Use, last 12 weeks</th>
+            <th scope="col" className="py-2 pr-3 font-medium">Status</th>
+            <th scope="col" className="py-2 text-right font-medium">Monthly</th>
+          </tr>
+        </thead>
+        <tbody>
+          {CUSTOMERS.map((c) => {
+            const status = STATUS[c.status]
+            return (
+              <tr key={c.name} className="border-t border-rule">
+                <th scope="row" className="py-3 pr-3 font-semibold">{c.name}<span className="block text-[0.9rem] font-normal text-soft">{c.plan}</span></th>
+                <td className="hidden py-3 pr-3 sm:table-cell"><Usage use={c.use} /></td>
+                <td className="py-3 pr-3">
+                  <span className={`inline-flex items-center gap-2 font-medium ${status.style}`}>
+                    <svg viewBox="0 0 12 12" className="h-3 w-3" fill="none" stroke="currentColor" aria-hidden="true">
+                      {c.status === 'trial' && <circle cx="6" cy="6" r="4.5" strokeWidth="1.5" />}
+                      {status.icon}
+                    </svg>
+                    {status.label}
                   </span>
                 </td>
+                <td className="py-3 text-right font-semibold">{money(c.mrr)}</td>
               </tr>
-            ))}
-          </tbody>
-        </table>
-      </div>
+            )
+          })}
+        </tbody>
+      </table>
     </div>
   )
 }
