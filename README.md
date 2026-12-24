@@ -1,73 +1,54 @@
-# 📊 Pulsar — SaaS Analytics Dashboard (Portfolio Project 3)
+# Pulsar
 
-A full-featured SaaS analytics dashboard built with **React + Vite + Tailwind CSS + Chart.js**,
-with a PHP backend for live metrics.
+An analytics dashboard for a made-up software company, built as a portfolio project. Its main chart plots every day of use as one ink trace, the way radio astronomers plot pulsar signals, with a red pen drawing today as it happens.
 
-**Live demo:** https://youssefabotaleb20.github.io/pulsar-dashboard/ · Part of [Youssef Abotaleb's portfolio](https://youssefabotaleb20.github.io/Portfolio/)
+**Live demo:** https://youssefabotaleb20.github.io/pulsar-dashboard/
 
+Part of [Youssef Abotaleb's portfolio](https://youssefabotaleb20.github.io/Portfolio/). Everything shown is simulated, and the site says so in a notice on the first visit and in the footer.
+
+## What you can do in it
+
+- Read any hour of any day on the pulse chart by pointer, touch or arrow keys
+- Switch the whole page between 7 days, 30 days, 90 days and 12 months
+- Compare six metrics with the period before
+- See who joined and left, traffic sources, revenue by plan, customers and recent activity
+- Open the numbers behind the trend and user charts, or export the chosen range as CSV
 
 ## Stack
-- **Frontend:** React 18, Vite 5, Tailwind CSS 3, Chart.js 4, react-chartjs-2
-- **Backend:** PHP 8+ (analytics metrics API)
-- **Fonts:** Space Mono, Plus Jakarta Sans (Google Fonts)
 
-## Getting Started
+- React 18 and Vite 6
+- Tailwind CSS 3
+- Canvas 2D for the pulse chart, Chart.js 4 (react-chartjs-2) for the trend and user charts
+- Archivo variable font, served with the site
+- PHP 8 sample endpoint for local experiments (optional; the live site doesn't use it)
 
-### 1. Install dependencies
+## Local setup
+
+Needs Node 20 or newer.
+
 ```bash
 npm install
+npm run dev       # http://localhost:5173/pulsar-dashboard/
+npm run build     # production files in dist/
+npm run preview   # serve the production build
 ```
 
-### 2. Run the frontend
-```bash
-npm run dev
-# → http://localhost:5173
-```
+To try the sample API as well, run `php -S localhost:8000 -t api/`. The dev server passes `/api` requests to it.
 
-### 3. Run the PHP API (optional)
-```bash
-php -S localhost:8000 -t api/
-```
-
-### 4. Build for production
-```bash
-npm run build
-```
-
-## Project Structure
-```
-pulsar-dashboard/
-├── api/
-│   └── metrics.php          ← Analytics endpoints (GET)
-├── src/
-│   ├── components/
-│   │   ├── Sidebar.jsx
-│   │   ├── Topbar.jsx
-│   │   ├── MetricCard.jsx
-│   │   ├── RevenueChart.jsx  ← Line chart (Chart.js)
-│   │   ├── TrafficDonut.jsx  ← Doughnut chart (Chart.js)
-│   │   ├── UserBarChart.jsx  ← Bar chart (Chart.js)
-│   │   ├── CustomerTable.jsx
-│   │   └── ActivityFeed.jsx
-│   ├── App.jsx
-│   ├── main.jsx
-│   └── index.css
-├── index.html
-├── vite.config.js
-├── tailwind.config.js
-└── package.json
-```
-
-## API Endpoints
 | Endpoint | Returns |
-|---|---|
-| `GET /api/metrics.php` | Summary KPIs |
-| `GET /api/metrics.php?type=revenue` | Revenue time-series |
-| `GET /api/metrics.php?type=traffic` | Traffic source breakdown |
-| `GET /api/metrics.php?type=users` | Recent user activity |
-| `GET /api/metrics.php?type=customers` | Customers table |
+| --- | --- |
+| `/api/metrics.php` | Summary figures |
+| `/api/metrics.php?type=revenue` | Revenue and users by month |
+| `/api/metrics.php?type=traffic` | Traffic sources |
+| `/api/metrics.php?type=users` | Recent activity |
+| `/api/metrics.php?type=customers` | Customers |
 
-## Customisation
-- Replace static data in each component with `useEffect` + `fetch('/api/metrics.php')` calls
-- Connect MySQL in `api/metrics.php` to serve real data
-- Add authentication middleware to the PHP API for production
+## Environment variables
+
+None.
+
+## Deploy
+
+Every push to `main` builds the site and publishes it to GitHub Pages through `.github/workflows/deploy.yml`.
+
+See [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) for how it fits together and why.
